@@ -1,0 +1,154 @@
+import java.util.*;
+
+class Time {
+    String nome;
+    String fatec;
+    int resolvidos;
+    int tempo;
+
+    Time(String nome, String fatec, int resolvidos, int tempo) {
+        this.nome = nome;
+        this.fatec = fatec;
+        this.resolvidos = resolvidos;
+        this.tempo = tempo;
+    }
+}
+
+public class Main {
+
+    // Ordenação principal (problemas ↓, tempo ↑)
+    static void ordenarCompeticao(Time[] v, int n) {
+        for (int i = 0; i < n - 1; i++) {
+            for (int j = i + 1; j < n; j++) {
+                if (v[j].resolvidos > v[i].resolvidos ||
+                   (v[j].resolvidos == v[i].resolvidos && v[j].tempo < v[i].tempo)) {
+                    Time temp = v[i];
+                    v[i] = v[j];
+                    v[j] = temp;
+                }
+            }
+        }
+    }
+
+    // Ordenação alfabética
+    static void ordenarNome(Time[] v, int n) {
+        for (int i = 0; i < n - 1; i++) {
+            for (int j = i + 1; j < n; j++) {
+                if (v[i].nome.compareTo(v[j].nome) > 0) {
+                    Time temp = v[i];
+                    v[i] = v[j];
+                    v[j] = temp;
+                }
+            }
+        }
+    }
+
+    static boolean existe(Time[] v, int n, Time t) {
+        for (int i = 0; i < n; i++) {
+            if (v[i] == t) return true;
+        }
+        return false;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        String sede = sc.nextLine().trim();
+
+        int V = sc.nextInt();
+        int E = sc.nextInt();
+        int totalVagas = V + E;
+
+        int N = sc.nextInt();
+        sc.nextLine();
+
+        Time[] todos = new Time[N];
+
+        for (int i = 0; i < N; i++) {
+            String linha = sc.nextLine();
+            String[] p = linha.split("\\|");
+
+            String nome = p[0].trim();
+            String fatec = p[1].trim();
+            int resolvidos = Integer.parseInt(p[2].trim());
+            int tempo = Integer.parseInt(p[3].trim());
+
+            todos[i] = new Time(nome, fatec, resolvidos, tempo);
+        }
+
+        Time[] validos = new Time[N];
+        Time[] desclassificados = new Time[N];
+
+        int vCount = 0, dCount = 0;
+
+        // Separação
+        for (int i = 0; i < N; i++) {
+            if (todos[i].resolvidos == 0) {
+                desclassificados[dCount++] = todos[i];
+            } else {
+                validos[vCount++] = todos[i];
+            }
+        }
+
+        // Ordenar válidos
+        ordenarCompeticao(validos, vCount);
+
+        Time[] classificados = new Time[N];
+        Time[] espera = new Time[N];
+
+        int cCount = 0, eCount = 0;
+
+        // 1. Sede primeiro
+        for (int i = 0; i < vCount; i++) {
+            if (validos[i].fatec.equals(sede) && cCount < totalVagas) {
+                classificados[cCount++] = validos[i];
+            }
+        }
+
+        // 2. Completar vagas
+        for (int i = 0; i < vCount; i++) {
+            if (!existe(classificados, cCount, validos[i]) && cCount < totalVagas) {
+                classificados[cCount++] = validos[i];
+            }
+        }
+
+        // 3. Lista de espera
+        for (int i = 0; i < vCount; i++) {
+            if (!existe(classificados, cCount, validos[i])) {
+                espera[eCount++] = validos[i];
+            }
+        }
+
+        // Ordenações finais
+        ordenarNome(classificados, cCount);
+        ordenarNome(desclassificados, dCount);
+
+        // ===== SAÍDA =====
+
+        System.out.println("Classificados para a Final");
+        for (int i = 0; i < cCount; i++) {
+            Time t = classificados[i];
+            System.out.printf("%s - %s (%d,%d)\n",
+                    t.nome, t.fatec, t.resolvidos, t.tempo);
+        }
+
+        System.out.println();
+        System.out.println("Lista de Espera");
+        for (int i = 0; i < eCount; i++) {
+            Time t = espera[i];
+            System.out.printf("%s - %s (%d,%d)\n",
+                    t.nome, t.fatec, t.resolvidos, t.tempo);
+        }
+
+        System.out.println();
+        System.out.println("Desclassificados");
+        for (int i = 0; i < dCount; i++) {
+            Time t = desclassificados[i];
+            System.out.printf("%s - %s (%d,%d)\n",
+                    t.nome, t.fatec, t.resolvidos, t.tempo);
+        }
+
+        System.out.println();
+        System.out.println("Apuracao concluida!");
+    }
+}

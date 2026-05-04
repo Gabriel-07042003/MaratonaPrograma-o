@@ -1,0 +1,27 @@
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int N = sc.nextInt();
+
+        for (int i = 0; i < N; i++) {
+            double T = sc.nextDouble(); // Temperatura
+            double U = sc.nextDouble(); // Umidade
+            int P = sc.nextInt();       // Previsão de chuva
+
+            if (P == 1) {
+                System.out.println("NAO REGAR");
+            } else {
+                if (T > 30.0 && U < 50.0) {
+                    System.out.println("REGAR");
+                } else {
+                    System.out.println("NAO REGAR");
+                }
+            }
+        }
+
+        sc.close();
+    }
+}
